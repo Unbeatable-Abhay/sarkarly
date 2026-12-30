@@ -1,5 +1,7 @@
 import { apiGet, apiPost } from "./client";
 
+const pendingDetails = new Map();
+
 function getHomeSchemes() {
   return apiGet("/home_schemes");
 }
@@ -13,7 +15,21 @@ function matchSchemes(query, excludeNames = []) {
 }
 
 function getSchemeDetails(schemeName, accessToken) {
-  return apiPost("/scheme_details", { query: schemeName }, accessToken);
+  const existingRequest = pendingDetails.get(schemeName);
+
+  if (existingRequest) {
+    return existingRequest;
+  }
+
+  const request = apiPost("/scheme_details", { query: schemeName }, accessToken);
+  pendingDetails.set(schemeName, request);
+
+  const removeRequest = () => {
+    pendingDetails.delete(schemeName);
+  };
+  request.then(removeRequest, removeRequest);
+
+  return request;
 }
 
 function searchDirectory(query, excludeNames = []) {

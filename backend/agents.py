@@ -1,5 +1,6 @@
 import logging
 
+from .config import Config
 from .database import (
     get_cached_scheme_by_name,
     save_scheme,
@@ -52,6 +53,43 @@ def make_agents(llm, tools):
     return agent_scheme, agent_legal, agent_directory, agent_scheme_list
 
 
+def run_groq_agent(llm, tools, agent_type, message_content):
+    from langchain.agents import create_agent
+
+    system_prompt = SCHEME_SYSTEM_PROMPT
+    schema = SchemeResponse
+
+    if agent_type == "legal":
+        system_prompt = LEGAL_SYSTEM_PROMPT
+        schema = LegalResponse
+    elif agent_type == "directory":
+        system_prompt = DIRECTORY_SYSTEM_PROMPT
+    elif agent_type == "list":
+        system_prompt = SCHEME_LIST_SYSTEM_PROMPT
+        schema = SchemeListResponse
+
+    agent = create_agent(
+        llm,
+        tools=tools,
+        system_prompt=system_prompt,
+    )
+
+    user_message = {"role": "user", "content": message_content}
+    response = agent.invoke({"messages": [user_message]})
+    draft = response["messages"][-1].content
+
+    formatter = llm.with_structured_output(schema, method="json_schema")
+    format_prompt = (
+        "Convert the draft below into the required format. "
+        "Use only facts that are in the draft.\n\n"
+        f"Question: {message_content}\n\n"
+        f"Draft:\n{draft}"
+    )
+    structured = formatter.invoke(format_prompt)
+
+    return {"structured_response": structured}
+
+
 def extract_structured_response(response):
     """
     Pulls the validated Pydantic object LangChain builds when response_format
@@ -95,12 +133,9 @@ def _run_live_agent(agent_type: str, user_query: str, exclude_names: list = None
     'scheme', 'legal', 'directory' (all full-detail, unchanged),
     'list' (light preview, used by scheme_match/scheme_directory),
     'details' (full-detail for exactly one named scheme)."""
-    prefer = "legal" if agent_type == "legal" else "scheme"
-    llms = get_llms(prefer=prefer)
-
-    if not llms:
+    if not Config.has_any_llm_key():
         return (
-            {"error": "No AI models configured. Please set DEEPSEEK_API_KEY or GEMINI_API_KEYs."},
+            {"error": "No AI models configured. Please set GROQ_API_KEY or GEMINI_API_KEY."},
             503,
         )
 
@@ -109,25 +144,30 @@ def _run_live_agent(agent_type: str, user_query: str, exclude_names: list = None
 
     message_content = _build_user_message(agent_type, user_query, exclude_names or [])
 
-    for llm in llms:
+    from langchain_groq import ChatGroq
+
+    for llm in get_llms():
         model_name = _model_name(llm)
         try:
-            agent_scheme, agent_legal, agent_directory, agent_scheme_list = make_agents(llm, tools)
+            if isinstance(llm, ChatGroq):
+                response = run_groq_agent(llm, tools, agent_type, message_content)
+            else:
+                agent_scheme, agent_legal, agent_directory, agent_scheme_list = make_agents(llm, tools)
 
-            if agent_type in ("scheme", "details"):
-                agent = agent_scheme
-            elif agent_type == "legal":
-                agent = agent_legal
-            elif agent_type == "directory":
-                agent = agent_directory
-            else:  # "list"
-                agent = agent_scheme_list
+                if agent_type in ("scheme", "details"):
+                    agent = agent_scheme
+                elif agent_type == "legal":
+                    agent = agent_legal
+                elif agent_type == "directory":
+                    agent = agent_directory
+                else:  # "list"
+                    agent = agent_scheme_list
 
-            response = agent.invoke({
-                "messages": [
-                    {"role": "user", "content": message_content}
-                ]
-            })
+                response = agent.invoke({
+                    "messages": [
+                        {"role": "user", "content": message_content}
+                    ]
+                })
 
             logger.debug("Raw response from %s: %r", model_name, response)
 

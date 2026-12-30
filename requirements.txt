@@ -13,3 +13,4 @@ supabase==2.31.0
 mistralai==1.5.1
 Flask-Limiter==3.9.2
 langchain-google-genai==4.2.4
+gotrue==2.12.4
