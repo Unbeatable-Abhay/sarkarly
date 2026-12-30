@@ -8,6 +8,7 @@ Copyright Holder: Abhay
 1. COPYRIGHT AND OWNERSHIP
 Sarkarly, including its original source code, software architecture, application structure, user interface, designs, documentation, original assets, and associated materials, is proprietary software owned by Abhay, except for components identified as belonging to third parties.
 All rights, title, and interest in and to the original proprietary components of Sarkarly are reserved by the copyright holder.
+
 2. RESTRICTIONS ON USE
 No permission or license is granted to any individual, organization, company, or other entity to use, reproduce, copy, modify, adapt, distribute, publish, sublicense, sell, commercially exploit, or create derivative works of the proprietary components of Sarkarly, in whole or in part, without obtaining prior express written authorization from the copyright holder.
 Without such authorization, the following activities are prohibited:
@@ -24,6 +25,7 @@ Reproducing proprietary branding, visual assets, or application designs.
 The availability of Sarkarly through GitHub or any other public hosting platform does not constitute a grant of an open-source license or an authorization to reuse, modify, distribute, or commercially exploit the software.
 Public repository access is provided for viewing and evaluation purposes, subject to the applicable terms and conditions of the hosting platform.
 Any use beyond the permissions expressly provided by the hosting platform and applicable law requires prior written authorization from the copyright holder.
+
 4. AUTHORIZED USE AND LICENSING
 The copyright holder reserves the right to grant individual or organizational permissions through separate written agreements.
 Such permissions may include, but are not limited to:
@@ -36,25 +38,32 @@ Integration into third-party applications.
 Licensing, partnership, and distribution arrangements.
 
 All authorized usage shall be governed by the specific terms and conditions agreed upon in writing between the copyright holder and the authorized party.
+
 5. THIRD-PARTY COMPONENTS AND DEPENDENCIES
 This license applies exclusively to the original proprietary components of Sarkarly owned by the copyright holder.
 Third-party software, libraries, frameworks, dependencies, APIs, datasets, machine learning models, fonts, and other externally sourced materials remain the property of their respective owners and are governed by their individual licenses, terms of service, and applicable usage restrictions.
 Nothing in this license shall be interpreted as transferring ownership of third-party materials or overriding their respective licensing conditions.
+
 6. TRADEMARKS AND BRANDING
 The Sarkarly name, original branding, logos, visual identity, and associated proprietary brand assets may not be used in a manner that suggests official affiliation, endorsement, sponsorship, or authorization without prior written permission from the copyright holder.
 This provision does not claim ownership over third-party trademarks, registered names, or independently owned materials.
+
 7. DISCLAIMER OF WARRANTY
 The software is provided on an "AS IS" and "AS AVAILABLE" basis, without warranties or conditions of any kind, whether express, implied, or statutory, to the maximum extent permitted by applicable law.
 The copyright holder makes no guarantees regarding the software's accuracy, reliability, availability, security, performance, or suitability for any particular purpose.
+
 8. LIMITATION OF LIABILITY
 To the maximum extent permitted by applicable law, the copyright holder shall not be liable for any direct, indirect, incidental, special, consequential, or other damages arising out of or relating to the use of, inability to use, or distribution of the software.
 Nothing in this section excludes or limits liability where such exclusion or limitation is prohibited by applicable law.
+
 9. COPYRIGHT INFRINGEMENT AND ENFORCEMENT
 Unauthorized reproduction, copying, modification, distribution, publication, or commercial exploitation of the proprietary components of Sarkarly may constitute copyright infringement or other violations of applicable intellectual property laws.
 The copyright holder reserves all rights to pursue appropriate legal remedies and enforcement measures against unauthorized use, subject to applicable law.
+
 10. NO IMPLIED LICENSE
 No rights, permissions, or licenses are granted by implication, estoppel, or otherwise, except as expressly provided in writing by the copyright holder or required by applicable law.
 All rights not expressly granted are reserved.
+
 11. LICENSING AND CONTACT
 For licensing inquiries, commercial usage requests, partnership opportunities, or written authorization, interested parties should contact the copyright holder through the official contact information provided in the Sarkarly repository.
 
