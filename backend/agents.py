@@ -137,7 +137,7 @@ def _run_live_agent(agent_type: str, user_query: str, exclude_names: list = None
     'details' (full-detail for exactly one named scheme)."""
     if not Config.has_any_llm_key():
         return (
-            {"error": "No AI models configured. Please set GROQ_API_KEY || GEMINI_API_KEY || NVIDIA_API_KEY."},
+            {"error": "No AI models configured. Please set GROQ_API_KEY or NVIDIA_API_KEY."},
             503,
         )
 
