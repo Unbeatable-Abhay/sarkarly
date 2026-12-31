@@ -36,4 +36,8 @@ function searchDirectory(query, excludeNames = []) {
   return apiPost("/scheme_directory", { query, exclude: excludeNames });
 }
 
-export { getHomeSchemes, getHomeSchemeDetails, matchSchemes, getSchemeDetails, searchDirectory };
+function refreshScheme(schemeName, accessToken) {
+  return apiPost("/scheme_refresh", { query: schemeName }, accessToken);
+}
+
+export { getHomeSchemes, getHomeSchemeDetails, matchSchemes, getSchemeDetails, searchDirectory, refreshScheme };
