@@ -19,22 +19,6 @@ def _build_groq():
         reasoning_effort="low",
         max_retries=2,
         max_tokens=3000,
-        timeout=30,
-    )
-
-
-def _build_gemini():
-    from langchain_google_genai import ChatGoogleGenerativeAI
-
-    if not Config.GEMINI_API_KEY:
-        logger.debug("GEMINI_API_KEY not set — skipping Gemini.")
-        return None
-
-    return ChatGoogleGenerativeAI(
-        model="gemini-3.5-flash",
-        google_api_key=Config.GEMINI_API_KEY,
-        max_retries=0,
-        max_output_tokens=5000,
         timeout=60,
     )
 
@@ -51,9 +35,6 @@ def _within_provider_limits(name: str, rpm: int, rpd: int) -> bool:
 
 def get_llms():
     groq = _build_groq()
+
     if groq is not None and _within_provider_limits("groq", Config.GROQ_RPM, Config.GROQ_RPD):
         yield groq
-
-    gemini = _build_gemini()
-    if gemini is not None and _within_provider_limits("gemini", Config.GEMINI_RPM, Config.GEMINI_RPD):
-        yield gemini

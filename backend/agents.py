@@ -7,6 +7,8 @@ from .database import (
     search_cached_schemes,
 )
 from .llm_providers import get_llms
+from .nvidia_agent import run_nvidia_agent
+
 from .prompts import (
     DIRECTORY_SYSTEM_PROMPT,
     LEGAL_SYSTEM_PROMPT,
@@ -135,7 +137,7 @@ def _run_live_agent(agent_type: str, user_query: str, exclude_names: list = None
     'details' (full-detail for exactly one named scheme)."""
     if not Config.has_any_llm_key():
         return (
-            {"error": "No AI models configured. Please set GROQ_API_KEY or GEMINI_API_KEY."},
+            {"error": "No AI models configured. Please set GROQ_API_KEY || GEMINI_API_KEY || NVIDIA_API_KEY."},
             503,
         )
 
@@ -143,6 +145,14 @@ def _run_live_agent(agent_type: str, user_query: str, exclude_names: list = None
     tools = [web_search]
 
     message_content = _build_user_message(agent_type, user_query, exclude_names or [])
+
+    if Config.NVIDIA_API_KEY:
+        try:
+            response = run_nvidia_agent(agent_type, message_content)
+            data = extract_structured_response(response)
+            return data, 200
+        except Exception as exc:
+            logger.warning("Error using NVIDIA: %s — trying fallback model...", exc)
 
     from langchain_groq import ChatGroq
 
