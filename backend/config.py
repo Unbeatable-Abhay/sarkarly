@@ -31,15 +31,12 @@ class Config:
     GROQ_API_KEY = os.getenv("GROQ_API_KEY")
     MISTRAL_API_KEY = os.getenv("MISTRAL_API_KEY")
     TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
-    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
     NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY")
     NVIDIA_MODEL = os.getenv("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b")
     SUPABASE_URL = os.getenv("SUPABASE_URL")
     SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
 
 
-    GEMINI_RPM = int(os.getenv("GEMINI_RPM", "5"))
-    GEMINI_RPD = int(os.getenv("GEMINI_RPD", "18"))
     GROQ_RPM = int(os.getenv("GROQ_RPM", "4"))
     GROQ_RPD = int(os.getenv("GROQ_RPD", "50"))
     # NVIDIA_RPM = int(os.getenv("NVIDIA_RPM", "5"))
@@ -55,4 +52,4 @@ class Config:
 
     @classmethod
     def has_any_llm_key(cls) -> bool:
-        return bool(cls.GROQ_API_KEY or cls.GEMINI_API_KEY or cls.NVIDIA_API_KEY)
+        return bool(cls.GROQ_API_KEY or cls.NVIDIA_API_KEY)
