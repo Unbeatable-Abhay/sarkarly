@@ -160,6 +160,8 @@ def get_cached_scheme_by_name(scheme_name: str):
         return None
 
     row = rows[0]
+    if row.get("status") == "wrong":
+        return None
     freshness_cutoff = datetime.now(timezone.utc) - timedelta(days=FRESHNESS_DAYS)
     updated_at = row.get("updated_at")
     if updated_at:
@@ -169,6 +171,7 @@ def get_cached_scheme_by_name(scheme_name: str):
 
     row.pop("id", None)
     row.pop("embedding", None)
+    row.pop("status_reason", None)
     row.pop("updated_at", None)
     return row
 
@@ -188,7 +191,12 @@ def save_scheme(scheme: dict):
         return
 
     try:
-        record = {**scheme, "updated_at": datetime.now(timezone.utc).isoformat()}
+        record = {
+            **scheme,
+            "status": "not_verified",
+            "status_reason": None,
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        }
         client.table("schemes").upsert(record, on_conflict="scheme_name").execute()
         logger.info("Saved scheme '%s' to cache.", scheme.get("scheme_name"))
     except Exception as exc:

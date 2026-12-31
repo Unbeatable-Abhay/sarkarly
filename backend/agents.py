@@ -8,6 +8,7 @@ from .database import (
 )
 from .llm_providers import get_llms
 from .nvidia_agent import run_nvidia_agent
+from .rate_limiter import check_rate_limit
 
 from .prompts import (
     DIRECTORY_SYSTEM_PROMPT,
@@ -146,7 +147,11 @@ def _run_live_agent(agent_type: str, user_query: str, exclude_names: list = None
 
     message_content = _build_user_message(agent_type, user_query, exclude_names or [])
 
-    if Config.NVIDIA_API_KEY:
+    if (
+            Config.NVIDIA_API_KEY
+            and check_rate_limit("llm:nvidia:rpm", window_seconds=60, max_requests=Config.NVIDIA_RPM)
+            and check_rate_limit("llm:nvidia:rpd", window_seconds=86400, max_requests=Config.NVIDIA_RPD)
+    ):
         try:
             response = run_nvidia_agent(agent_type, message_content)
             data = extract_structured_response(response)

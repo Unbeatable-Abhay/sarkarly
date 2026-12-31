@@ -39,8 +39,8 @@ class Config:
 
     GROQ_RPM = int(os.getenv("GROQ_RPM", "4"))
     GROQ_RPD = int(os.getenv("GROQ_RPD", "50"))
-    # NVIDIA_RPM = int(os.getenv("NVIDIA_RPM", "5"))
-    # NVIDIA_RPD = int(os.getenv("NVIDIA_RPD", "18"))
+    NVIDIA_RPM = int(os.getenv("NVIDIA_RPM", "5"))
+    NVIDIA_RPD = int(os.getenv("NVIDIA_RPD", "30"))
 
 
     # --- Per-user / per-IP daily request limits (Flask-Limiter) ---

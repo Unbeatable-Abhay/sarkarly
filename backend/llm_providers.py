@@ -17,7 +17,7 @@ def _build_groq():
         model="openai/gpt-oss-120b",
         api_key=Config.GROQ_API_KEY,
         reasoning_effort="low",
-        max_retries=2,
+        max_retries=0,
         max_tokens=3000,
         timeout=60,
     )
