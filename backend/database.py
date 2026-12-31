@@ -172,7 +172,6 @@ def get_cached_scheme_by_name(scheme_name: str):
     row.pop("id", None)
     row.pop("embedding", None)
     row.pop("status_reason", None)
-    row.pop("updated_at", None)
     return row
 
 

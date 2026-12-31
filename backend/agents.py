@@ -9,6 +9,7 @@ from .database import (
 from .llm_providers import get_llms
 from .nvidia_agent import run_nvidia_agent
 from .rate_limiter import check_rate_limit
+from datetime import datetime, timedelta, timezone
 
 from .prompts import (
     DIRECTORY_SYSTEM_PROMPT,
@@ -201,6 +202,54 @@ def _run_live_agent(agent_type: str, user_query: str, exclude_names: list = None
     return {"error": "All AI models are currently unavailable."}, 503
 
 
+def _mark_unverified(scheme: dict):
+    scheme["status"] = "not_verified"
+    scheme["updated_at"] = datetime.now(timezone.utc).isoformat()
+    return scheme
+
+
+def _is_complete(scheme: dict):
+    has_description = bool(scheme.get("description"))
+    has_eligibility = bool(scheme.get("eligibility"))
+    has_benefits = bool(scheme.get("benefits"))
+    has_steps = bool((scheme.get("how_to_apply") or {}).get("steps"))
+    has_link = bool(scheme.get("official_link"))
+    return has_description and has_eligibility and has_benefits and has_steps and has_link
+
+
+def refresh_scheme(scheme_name: str, user_id: str):
+    cached = get_cached_scheme_by_name(scheme_name)
+
+    if cached:
+        scheme_name = cached["scheme_name"]
+        updated_at = cached.get("updated_at")
+        if updated_at:
+            updated_time = datetime.fromisoformat(updated_at.replace("Z", "+00:00"))
+            if datetime.now(timezone.utc) - updated_time < timedelta(days=1):
+                return {"error": "This scheme was already updated in the last 24 hours."}, 429
+
+    user_allowed = check_rate_limit(f"fresh:user:{user_id}", window_seconds=86400, max_requests=Config.FRESH_COPY_USER_LIMIT)
+    if not user_allowed:
+        return {"error": "You have used all your fresh copies for today."}, 429
+
+    scheme_allowed = check_rate_limit(f"fresh:scheme:{scheme_name.lower()}", window_seconds=86400, max_requests=1)
+    if not scheme_allowed:
+        return {"error": "Someone already asked for a fresh copy of this scheme today."}, 429
+
+    data, status = _run_live_agent("details", scheme_name)
+
+    if status != 200 or not data.get("schemes"):
+        return {"error": "Could not get a fresh copy. The saved one is unchanged."}, 503
+
+    scheme = data["schemes"][0]
+    scheme["scheme_name"] = scheme_name
+
+    if not _is_complete(scheme):
+        return {"error": "The fresh copy was incomplete, so the saved one was kept."}, 503
+
+    save_scheme(scheme)
+    return _mark_unverified(scheme), 200
+
 def handle_request(agent_type: str, user_query: str, exclude_names: list = None):
     """Run the query through the DB cache first where applicable, falling
     back to the live agent+search chain on a cache miss.
@@ -232,8 +281,9 @@ def handle_request(agent_type: str, user_query: str, exclude_names: list = None)
         data, status = _run_live_agent("details", user_query, exclude_names=None)
         if status == 200 and "schemes" in data and data["schemes"]:
             scheme = data["schemes"][0]
+            scheme["scheme_name"] = user_query
             save_scheme(scheme)
-            return scheme, 200
+            return _mark_unverified(scheme), 200
         return data, status
 
     if agent_type in ("scheme", "directory"):

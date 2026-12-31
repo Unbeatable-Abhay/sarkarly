@@ -3,7 +3,7 @@ import logging
 from flask import Blueprint, g, jsonify, request
 
 from . import limiter
-from .agents import handle_request
+from .agents import handle_request, refresh_scheme
 from .auth import require_auth
 from .config import Config
 
@@ -12,6 +12,17 @@ logger = logging.getLogger(__name__)
 api_bp = Blueprint("api", __name__)
 
 MAX_QUERY_LENGTH = 500
+
+
+@api_bp.route("/scheme_refresh", methods=["POST"])
+@require_auth
+def scheme_refresh():
+    user_query, _exclude_names, error_response = _get_query_or_error()
+    if error_response:
+        return error_response
+
+    data, status = refresh_scheme(user_query, g.user.id)
+    return jsonify(data), status
 
 
 def _user_id_key():
@@ -109,6 +120,7 @@ def legal_advisory():
 
     data, status = handle_request("legal", user_query)
     return jsonify(data), status
+
 
 @api_bp.route("/home_schemes", methods=["GET"])
 def home_schemes():

@@ -41,7 +41,7 @@ class Config:
     GROQ_RPD = int(os.getenv("GROQ_RPD", "50"))
     NVIDIA_RPM = int(os.getenv("NVIDIA_RPM", "5"))
     NVIDIA_RPD = int(os.getenv("NVIDIA_RPD", "30"))
-
+    FRESH_COPY_USER_LIMIT = int(os.getenv("FRESH_COPY_USER_LIMIT", "3"))
 
     # --- Per-user / per-IP daily request limits (Flask-Limiter) ---
     # Strings in Flask-Limiter's own format, e.g. "80 per day".
