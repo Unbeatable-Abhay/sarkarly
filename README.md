@@ -44,42 +44,6 @@ guide on how to apply, what documents are required, and where to submit your app
 
 ---
 
-## Tech Stack
-
-| Layer          | Technology                                                        |
-|----------------|-------------------------------------------------------------------|
-| Frontend       | React                                                             |
-| Backend        | Flask (Python)                                                    |
-| AI Agent       | LangChain                                                         |
-| Web Search     | Tavily API                                                        |
-| Language Model | Mistral Large with Mistral Small and Gemini 3.5 flash as fallback |
-
----
-
-## Project Structure
-
-```
-sarkarly/
-├── main.py                  # Entry point: builds the app via the factory and runs it
-├── Procfile                 # Production process command (gunicorn) for Render/Heroku
-├── backend/
-│   ├── __init__.py          # App factory: wires up config, CORS, logging, routes, error handlers
-│   ├── config.py            # All environment-driven configuration in one place
-│   ├── logging_config.py    # Structured logging setup
-│   ├── routes.py            # Flask blueprint: /scheme_match, /legal_advisory, /scheme_directory
-│   ├── agents.py            # Agent construction + the multi-model fallback request handler
-│   ├── llm_providers.py     # Builds the Mistral -> Mistral/Gemini fallback chain
-│   ├── search_tools.py      # Tavily web search tool wrapper
-│   ├── schemas.py           # Pydantic response schemas (structured LLM output)
-│   ├── prompts.py           # System prompts for each agent
-│   └── errors.py            # JSON error handlers (400/404/405/500)
-├── frontend/                 # React app (see frontend/README.md)
-├── .env.example              # Backend environment variable template
-└── requirements.txt          # Python dependencies
-```
-
----
-
 ## Setup & Installation
 
 **1. Clone the repository**
@@ -100,14 +64,10 @@ pip install -r requirements.txt
 Copy `.env.example` to `.env` and fill in your API keys (see it for the full list, including server/CORS settings):
 
 ```
-GEMINI_API_KEY=your_gemini_api_key
-Mistral_API_KEY=your_mistral_api_key
+GROQ_API_KEY=your_groq_api_key
+NVIDIA_API_KEY=your_nvidia_api_key
 TAVILY_API_KEY=your_tavily_api_key
 ```
-
-- Get Gemini API key: https://aistudio.google.com
-- Get Mistral API key: https://console.mistral.ai
-- Get Tavily API key: https://app.tavily.com
 
 **4. Run the backend (development)**
 
@@ -145,12 +105,13 @@ npm start
 | `/legal_advisory`   | POST   | Returns relevant laws for a described situation |
 | `/scheme_directory` | POST   | Returns all schemes with application guidance   |
 
+
 ---
 
 ## LLM Fallback
 
-The app uses **Mistral large** as the primary LLM provider. If Mistral's daily token limit is reached, requests
-automatically fall back to either **Gemini 3.5 flash** or **Mistral small**. This ensures the app stays available even
+The app uses **NVIDIA's Nemotron 3** as the primary LLM provider. If Nemotron's daily token limit is reached, requests
+automatically fall back to **Groq's oss**. This ensures the app stays available even
 when one provider's free tier is exhausted.
 
 ---
