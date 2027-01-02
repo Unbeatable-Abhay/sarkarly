@@ -1,123 +1,40 @@
-## License
-
-Copyright (c) 2026 Abhay. All rights reserved.
-Sarkarly is proprietary software. Its source code and original components are protected by copyright.
-No permission is granted to copy, modify, distribute, or commercially use this software without prior written
-authorization from the copyright owner.
-See the LICENSE file for complete terms and conditions. (LICENSE).
-
 # Sarkarly
 
-A web application that helps Indian citizens discover government schemes they qualify for, understand their legal rights
-in real-life situations, and get step-by-step guidance on how to apply for available schemes.
+Sarkarly helps people in India find government schemes and understand their legal rights in plain language.
 
----
+## What you can do
 
-## Features
+- **Find schemes:** search for schemes that match your need or situation.
+- **Browse the directory:** explore schemes by profession and state.
+- **Read scheme details:** see eligibility, benefits, documents required, how to apply and the official website.
+- **Know your rights:** describe a situation and get a plain-language explanation.
 
-### 1. Personalized Scheme Matcher
+## How to use
 
-Answer a few simple questions about yourself — your occupation, land size, income, state, and category — and the app
-finds all government schemes you are eligible for. Results are fetched from official government portals in real time and
-include direct source links for verification.
+1. Open Sarkarly and look through the schemes on the Home screen.
+2. To find something specific, search on the Schemes tab or use the Directory.
+3. Tap a scheme to read its details. Some features ask you to sign in with Google and accept the terms.
+4. Before applying, check the details on the official website linked on the scheme page.
 
-### 2. Legal Rights Advisor
+## About the information
 
-Describe a real-life situation you are facing — such as being stopped by a police officer, a dispute with a landlord, or
-a workplace issue — and the app tells you the relevant laws, your rights, and what can or cannot legally happen in that
-scenario. Every response includes a disclaimer and links to official legal sources.
+Sarkarly uses AI to prepare its information, so it can be incomplete, outdated or wrong. Scheme pages that have not been verified show a warning. Signed-in users may be able to request a fresh copy, subject to daily limits.
 
-### 3. Scheme Directory & Application Guide
+Please keep in mind:
 
-Browse all available central and state government schemes in one place. Select any scheme to get a clear, step-by-step
-guide on how to apply, what documents are required, and where to submit your application.
+- Sarkarly is **not a government website** and is not affiliated with or endorsed by any government body.
+- It does **not** accept or process scheme applications.
+- Legal information is for awareness only and is **not legal advice**. Speak to a qualified lawyer before taking action.
+- Avoid entering sensitive details such as Aadhaar or bank account numbers.
 
----
+## Collaboration and contact
 
-## How It Works
+Sarkarly is created by **Abhay**. If you are interested in collaborating, partnering or licensing, reach out through the portfolio linked on my [GitHub profile](https://github.com/Unbeatable-Abhay).
 
-1. The user enters a query or selects options describing their situation
-2. A LangChain-powered AI agent analyzes the query and decides what to search for
-3. The agent searches official government portals and legal databases using the Tavily API
-4. Results are evaluated and summarized by the AI model
-5. The final response is returned with a disclaimer and source links from where the information was retrieved
+## License
 
----
+Copyright © 2026–2027 Abhay. All rights reserved.
 
-## Setup & Installation
+Sarkarly is **proprietary software**, not open source. Public access to this repository is for viewing and evaluation. You may not copy, modify, distribute, host or commercially use it without prior written permission.
 
-**1. Clone the repository**
-
-```bash
-git clone https://github.com/Unbeatable-Abhay/sarkarly.git
-cd sarkarly
-```
-
-**2. Install dependencies**
-
-```bash
-pip install -r requirements.txt
-```
-
-**3. Set up environment variables**
-
-Copy `.env.example` to `.env` and fill in your API keys (see it for the full list, including server/CORS settings):
-
-```
-GROQ_API_KEY=your_groq_api_key
-NVIDIA_API_KEY=your_nvidia_api_key
-TAVILY_API_KEY=your_tavily_api_key
-```
-
-**4. Run the backend (development)**
-
-```bash
-python main.py
-```
-
-The server starts at `http://localhost:8000` by default (configurable via `PORT`).
-
-**5. Run the backend (production)**
-
-```bash
-gunicorn main:app
-```
-
-This is what the included `Procfile` runs on Render/Heroku-style hosts. Always set `ALLOWED_ORIGINS` to your real
-frontend domain (s) in production — it defaults to `*` (open) for local dev convenience only.
-
-**6. Run the frontend**
-
-```bash
-cd frontend
-cp .env.example .env   # point REACT_APP_API_URL at your backend
-npm install
-npm start
-```
-
----
-
-## API Routes
-
-| Route               | Method | Description                                     |
-|---------------------|--------|-------------------------------------------------|
-| `/scheme_match`     | POST   | Returns schemes matching the user's profile     |
-| `/legal_advisory`   | POST   | Returns relevant laws for a described situation |
-| `/scheme_directory` | POST   | Returns all schemes with application guidance   |
-
-
----
-
-## LLM Fallback
-
-The app uses **NVIDIA's Nemotron 3** as the primary LLM provider. If Nemotron's daily token limit is reached, requests
-automatically fall back to **Groq's oss**. This ensures the app stays available even
-when one provider's free tier is exhausted.
-
----
-
-## Important Note
-
-All responses from this application are for informational purposes only. Users should verify information through
-official government portals and consult a legal professional before taking any action. Source links are provided with
-every response for independent verification.
+Third-party components remain under their own licenses. Read the full terms in [LICENSE](LICENSE).
